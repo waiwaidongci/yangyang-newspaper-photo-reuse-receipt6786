@@ -283,3 +283,85 @@ Content-Type: application/json
     "print_day": 30
   }
 }
+
+###
+
+# 7. Expected HTTP 200 — 底片独占排印占用，occupied_until 为最后占用日
+POST {{base}}/v1/actions/submit-negative-print-plan
+Content-Type: application/json
+Idempotency-Key: plan-n48-river-30
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "plan": "river-n48-day30",
+  "negative": "N48-12",
+  "journal": "river-post",
+  "edition": "anniversary-65",
+  "page": 5,
+  "print_day": 25,
+  "until": 35
+}
+
+###
+
+# 8. Expected HTTP 200 — 同刊不同版页不冲突，可再占一张
+POST {{base}}/v1/actions/submit-negative-print-plan
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "plan": "river-n48-day30-page6",
+  "negative": "N48-12",
+  "journal": "river-post",
+  "edition": "anniversary-65",
+  "page": 6,
+  "print_day": 25,
+  "until": 35
+}
+
+###
+
+# 9. Expected HTTP 409 negative_occupied — 他刊同底片日窗相交，details 给出占用方
+POST {{base}}/v1/actions/submit-negative-print-plan
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "plan": "herald-n48-day30",
+  "negative": "N48-12",
+  "journal": "herald-weekly",
+  "edition": "special",
+  "page": 7,
+  "print_day": 30,
+  "until": 33
+}
+
+###
+
+# 10. Expected HTTP 200 — 晚到独占许可保先签，state=deferred，cost 写明他刊代价
+POST {{base}}/v1/actions/register-negative-exclusivity
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "license": "herald-n48-exclusive",
+  "negative": "N48-12",
+  "journal": "herald-weekly",
+  "print_day": 20,
+  "until": 40
+}
+
+###
+
+# 11. Expected HTTP 200 — 查询底片当前占用：谁占用、占至何日
+POST {{base}}/v1/actions/inspect-negative-occupancy
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "negative": "N48-12"
+}

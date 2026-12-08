@@ -1,5 +1,5 @@
 """Wire each guide's actions through the same transactional operator interface."""
-from . import audiences, decisions, desk, index, releases
+from . import audiences, decisions, desk, index, occupancy, releases
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     audiences.configure(db)
     index.configure(db)
     desk.configure(db)
+    occupancy.configure(db)
 
 
 def stage(db, data):
@@ -37,6 +38,14 @@ ACTIONS = {
     "prepare-evidence-copy": desk.prepare,
     "issue-evidence-copy": desk.issue,
     "withdraw-evidence-copy": desk.withdraw,
+    "submit-negative-print-plan": occupancy.submit_plan,
+    "register-negative-exclusivity": occupancy.register_exclusivity,
+    "inspect-negative-occupancy": occupancy.inspect,
 }
 
-REPLAY_ACTIONS = set()
+# Idempotent writes: a retried Idempotency-Key returns the stored receipt instead
+# of creating a second occupation or exclusivity record.
+REPLAY_ACTIONS = {
+    "submit-negative-print-plan",
+    "register-negative-exclusivity",
+}
